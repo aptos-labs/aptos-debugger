@@ -12,6 +12,9 @@ env:
   RUSTUP_MAX_RETRIES: 10
   FETCH_DEPTH: 0
 
+permissions:
+  contents: read
+
 jobs:
   dist:
     if: ${{ github.repository == 'aptos-labs/aptos-debugger' || github.event_name == 'workflow_dispatch' }}
