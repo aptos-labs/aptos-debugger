@@ -12,6 +12,9 @@ env:
   RUSTUP_MAX_RETRIES: 10
   FETCH_DEPTH: 0
 
+permissions:
+  contents: read
+
 jobs:
   dist:
     if: ${{ github.repository == 'aptos-labs/aptos-debugger' || github.event_name == 'workflow_dispatch' }}
@@ -35,8 +38,9 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
+          persist-credentials: false
           fetch-depth: ${{ env.FETCH_DEPTH }}
 
       - name: Install system dependencies (Linux)
@@ -44,10 +48,10 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y build-essential pkgconf libssl-dev libudev-dev lld clang llvm cmake
 
       - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
 
       - name: Cache Rust dependencies
-        uses: Swatinem/rust-cache@v2
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
 
       - name: Build
         run: cargo build --profile dist --target ${{ matrix.target }}
@@ -58,7 +62,7 @@ jobs:
           gzip -c target/${{ matrix.target }}/dist/aptos-dap > dist/aptos-dap-${{ matrix.code-target }}.gz
 
       - name: Upload artifacts
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: dist-${{ matrix.target }}
           path: ./dist
@@ -76,11 +80,12 @@ jobs:
       - run: 'echo "TAG: $TAG"'
 
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
+          persist-credentials: false
           fetch-depth: ${{ env.FETCH_DEPTH }}
 
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           pattern: dist-*
           path: dist
@@ -88,7 +93,7 @@ jobs:
       - run: ls -al ./dist
 
       - name: Publish Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           tag_name: ${{ env.TAG }}
           target_commitish: ${{ github.sha }}
